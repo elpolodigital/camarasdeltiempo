@@ -34,3 +34,8 @@ body.menu #menu{transform:none;visibility:visible}
 .c::after{content:"";position:absolute;left:0;right:0;bottom:0;height:56px;background:linear-gradient(transparent,var(--card));pointer-events:none}
 .c .img{aspect-ratio:auto;height:60%}
 dialog h3{margin:0 0 8px}
+/* Fondo. Para ajustarlo: blur = desenfoque; el último número del velo = qué tan oscuro (0 a 1) */
+body{min-height:100vh}
+body::before{content:"";position:fixed;inset:-20px;z-index:-1;background:url("imagenes/fondo-camaras.webp") center/cover no-repeat;filter:blur(5px)}
+body::after{content:"";position:fixed;inset:0;z-index:-1;background:rgba(13,11,26,.55)}
+.c{background:rgba(23,20,43,.9)}header,nav,.bar{background:rgba(13,11,26,.6)}.msg{color:var(--tx)}
