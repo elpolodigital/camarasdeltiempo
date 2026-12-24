@@ -1,0 +1,7 @@
+rules_version = '2';
+// Las imágenes viven en la carpeta /imagenes del repo, no en Storage: todo cerrado.
+service firebase.storage {
+  match /b/{bucket}/o {
+    match /{allPaths=**} { allow read, write: if false; }
+  }
+}

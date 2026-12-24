@@ -1,0 +1,73 @@
+// Orquesta: conecta datos (api), sesión (auth) y pantalla (ui).
+import { SCHEMA } from "./config.js";
+import * as api from "./api.js";
+import { watchAuth, toggleLogin, getToken } from "./auth.js";
+import { promptTools } from "./prompt.js";
+import * as ui from "./ui.js";
+const $ = s => document.querySelector(s);
+let data = {}, tab = "Lore";
+
+let cargando = false, fallo = "";
+async function load() {
+  if (!getToken() || cargando) return;
+  cargando = true; fallo = ""; ui.msg("Cargando…");
+  try { const d = await api.readAll(); if (getToken()) data = Object.assign(d, data.Notas ? { Notas: data.Notas } : {}); }
+  catch (e) { fallo = "No se pudo leer la hoja: " + e.message; }
+  cargando = false; render();
+}
+function render() {
+  const sc = SCHEMA[tab], q = $("#q").value.toLowerCase(), st = $("#st").value;
+  ui.drawTabs(Object.keys(SCHEMA), tab, n => { tab = n; ui.drawFilter(SCHEMA[n].estados); render(); });
+  $("#add").hidden = !getToken();
+  if (!getToken()) return ui.msg("Entra como editor para ver el contenido.");
+  if (fallo || cargando) return ui.msg(fallo || "Cargando…");
+  if (sc.privado) { // las notas solo se piden con sesión; nunca vienen en la lectura pública
+    if (!data.Notas) {
+      ui.msg("Cargando notas…");
+      api.listarNotas(getToken()).then(r => data.Notas = r.notas.sort((a, b) => b.fecha.localeCompare(a.fecha)))
+        .catch(e => { data.Notas = []; alert("No se pudieron leer las notas: " + e.message); }).then(render);
+      return;
+    }
+  }
+  const rows = (data[tab] || []).filter(r => (!q || JSON.stringify(r).toLowerCase().includes(q)) && (!st || r[sc.st] === st));
+  ui.drawList(rows, sc, !!getToken(), edit, tab === "Personajes" ? historiasDe : null, verHistoria);
+}
+// La historia asignada al personaje, más las que lo nombran en su campo "personaje".
+function historiasDe(p) {
+  return (data.Historias || []).filter(x => x.titulo === p.historia_id ||
+    String(x.personaje || "").split("/").some(n => n.trim() === p.nombre));
+}
+function verHistoria(x) {
+  tab = "Historias"; $("#q").value = ""; ui.drawFilter(SCHEMA[tab].estados); render(); ui.focusCard(x.id);
+}
+async function edit(row) {
+  const sc = SCHEMA[tab], options = {};
+  for (const [k, pairs] of Object.entries(sc.refs || {}))
+    options[k] = [...new Set(pairs.flatMap(([t, f]) => (data[t] || []).map(r => r[f]).filter(Boolean)))];
+  if (sc.privado && row) {
+    try { row = Object.assign({}, row, await api.leerNota(getToken(), row.id)); } catch (e) { return alert("No se pudo abrir: " + e.message); }
+  }
+  const nuevo = row || { id: Date.now().toString(36), tipo: "nota" };
+  const extra = tab === "Personajes" ? (f, values) => promptTools(f, values, async n => {
+    await api.guardarNota(getToken(), { id: Date.now().toString(36), tipo: "reaccion", ...n }); delete data.Notas; }) : null;
+  ui.openForm(sc, nuevo, options, o => save("upsert", o), row && (r => save("delete", r)), extra);
+}
+async function save(action, row) {
+  const sc = SCHEMA[tab], t = getToken();
+  try {
+    if (sc.privado) { await (action === "delete" ? api.borrarNota(t, row.id) : api.guardarNota(t, row)); delete data.Notas; ui.closeForm(); render(); }
+    else { await api.write(t, tab, action, row); ui.closeForm(); await load(); }
+  } catch (e) { alert("No se guardó: " + e.message); }
+}
+$("#q").oninput = $("#st").onchange = render;
+$("#add").onclick = () => edit();
+$("#login").onclick = async () => {
+  try { await toggleLogin(); } catch (e) { alert("No se pudo iniciar sesión: " + (e.code || e.message)); }
+};
+watchAuth(u => {
+  ui.setUser(u);
+  if (!u) { data = {}; fallo = ""; ui.closeForm(); $("#list").replaceChildren(); return render(); }
+  if (data.Lore) render(); else load();
+});
+ui.drawFilter(SCHEMA[tab].estados);
+ui.msg("Cargando…");

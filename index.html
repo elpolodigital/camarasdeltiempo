@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="es"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cámaras del Tiempo · Biblia de la serie</title>
+<link rel="stylesheet" href="styles.css">
+<link rel="icon" type="image/png" href="imagenes/icono-192-camaras.png">
+<link rel="apple-touch-icon" href="imagenes/icono-180-camaras.png">
+<link rel="manifest" href="pwa/manifest-camaras.webmanifest">
+<meta name="theme-color" content="#0d0b1a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Cámaras">
+<script>
+  // Chrome puede avisar «se puede instalar» antes de que cargue pwa/pwa-camaras.js: se guarda aquí
+  window.__pwa = { evento: null };
+  addEventListener("beforeinstallprompt", function (e) { e.preventDefault(); window.__pwa.evento = e; });
+</script></head><body>
+<header><h1>CÁMARAS DEL TIEMPO<small>Biblia y archivo de historias · @elpolostudio</small></h1>
+<div><span id="who"></span><button id="login">Entrar (editor)</button></div></header>
+<nav id="tabs"></nav>
+<div class="bar"><input id="q" placeholder="Buscar…"><select id="st"><option value="">Todos los estados</option></select><button id="add" class="p" hidden>+ Nuevo</button></div>
+<main id="list"></main>
+<dialog id="dlg"><form method="dialog" id="frm"></form></dialog>
+<script type="module" src="main.js"></script>
+<script src="pwa/pwa-camaras.js"></script></body></html>
