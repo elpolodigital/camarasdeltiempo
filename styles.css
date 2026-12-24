@@ -50,3 +50,5 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;background:rgba(13,11,2
 .cal-mes button{min-height:54px;padding:4px}.cal-mes small{display:block;min-height:1.2em;font-size:.65rem}
 .cal-mes .principal{color:var(--amb);border-color:var(--amb)}.cal-mes .sel{background:var(--pur);color:#120d2a}
 .TERMINADO{color:#7ee2a8}
+
+.bar[hidden]{display:none}
