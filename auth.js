@@ -9,6 +9,7 @@ import("https://www.gstatic.com/firebasejs/10.14.1/firebase-analytics.js")
   .then(m => m.getAnalytics(app)).catch(() => {});
 let token = null;
 export const getToken = () => token;
+export const getEmail = () => auth.currentUser?.email || "";
 export const freshToken = async () => auth.currentUser ? auth.currentUser.getIdToken() : null;
 // Firebase recuerda la sesión: al recargar la página se sigue dentro.
 export const watchAuth = cb => onIdTokenChanged(auth, async u => { token = u ? await u.getIdToken() : null; cb(u); });

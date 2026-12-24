@@ -1,7 +1,7 @@
 // Orquesta: conecta datos (api), sesión (auth) y pantalla (ui).
 import { SCHEMA } from "./config.js";
 import * as api from "./api.js";
-import { watchAuth, toggleLogin, getToken } from "./auth.js";
+import { watchAuth, toggleLogin, getToken, getEmail } from "./auth.js";
 import { promptTools } from "./prompt.js";
 import * as ui from "./ui.js";
 const $ = s => document.querySelector(s);
@@ -50,13 +50,30 @@ async function edit(row) {
   const nuevo = row || { id: Date.now().toString(36), tipo: "nota" };
   const extra = tab === "Personajes" ? (f, values) => promptTools(f, values, async n => {
     await api.guardarNota(getToken(), { id: Date.now().toString(36), tipo: "reaccion", ...n }); delete data.Notas; }) : null;
-  ui.openForm(sc, nuevo, options, o => save("upsert", o), row && (r => save("delete", r)), extra);
+  const clave = "camaras-borrador:" + getEmail() + ":" + tab + ":" + (row ? row.id : "nuevo");
+  ui.openForm(sc, nuevo, options, o => save("upsert", o, clave), row && (r => save("delete", r, clave)), extra);
+  borrador(clave);
 }
-async function save(action, row) {
+// Lo que se escribe queda en este dispositivo hasta que se guarda, por si se cierra la ventana.
+function borrador(clave) {
+  const f = $("#frm");
+  try {
+    const b = JSON.parse(localStorage.getItem(clave));
+    if (b && confirm("Hay un borrador sin guardar de este registro. ¿Recuperarlo?"))
+      for (const [k, v] of Object.entries(b)) { if (f.elements[k]) f.elements[k].value = v; }
+    else if (b) localStorage.removeItem(clave);
+  } catch {}
+  f.oninput = () => {
+    const o = Object.fromEntries(new FormData(f)); delete o.rasgos;
+    try { localStorage.setItem(clave, JSON.stringify(o)); } catch {}
+  };
+}
+async function save(action, row, clave) {
   const sc = SCHEMA[tab], t = getToken();
   try {
     if (sc.privado) { await (action === "delete" ? api.borrarNota(t, row.id) : api.guardarNota(t, row)); delete data.Notas; ui.closeForm(); render(); }
     else { await api.write(t, tab, action, row); ui.closeForm(); await load(); }
+    try { localStorage.removeItem(clave); } catch {}
   } catch (e) { alert("No se guardó: " + e.message); }
 }
 $("#q").oninput = $("#st").onchange = render;
@@ -66,7 +83,7 @@ $("#login").onclick = async () => {
 };
 watchAuth(u => {
   ui.setUser(u);
-  if (!u) { data = {}; fallo = ""; ui.closeForm(); $("#list").replaceChildren(); return render(); }
+  if (!u) { dispatchEvent(new Event("camaras-salida")); data = {}; fallo = ""; ui.closeForm(); $("#list").replaceChildren(); return render(); }
   if (data.Lore) render(); else load();
 });
 ui.drawFilter(SCHEMA[tab].estados);

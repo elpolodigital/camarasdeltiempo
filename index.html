@@ -15,11 +15,22 @@
   window.__pwa = { evento: null };
   addEventListener("beforeinstallprompt", function (e) { e.preventDefault(); window.__pwa.evento = e; });
 </script></head><body>
-<header><h1>CÁMARAS DEL TIEMPO<small>Biblia y archivo de historias · @elpolostudio</small></h1>
-<div><span id="who"></span><button id="login">Entrar (editor)</button></div></header>
+<header><button id="btn-menu" type="button" aria-label="Menú" aria-expanded="false">☰</button><h1>CÁMARAS DEL TIEMPO<small>Biblia y archivo de historias · @elpolostudio</small></h1>
+<span id="sync-top" role="status">Sin sesión</span></header>
+<div id="velo"></div>
+<aside id="menu" aria-label="Menú">
+  <h2>Mi cuenta</h2>
+  <span id="who"></span>
+  <button id="login" class="p">Entrar (editor)</button>
+  <h2>Guardado</h2>
+  <span id="sync">Sin sesión</span>
+  <a id="ver-hoja" target="_blank" rel="noopener" hidden>📄 Abrir mi hoja de datos</a>
+  <a id="ver-carpeta" target="_blank" rel="noopener" hidden>📁 Abrir carpeta de notas</a>
+</aside>
 <nav id="tabs"></nav>
 <div class="bar"><input id="q" placeholder="Buscar…"><select id="st"><option value="">Todos los estados</option></select><button id="add" class="p" hidden>+ Nuevo</button></div>
 <main id="list"></main>
 <dialog id="dlg"><form method="dialog" id="frm"></form></dialog>
+<script type="module" src="menu.js"></script>
 <script type="module" src="main.js"></script>
 <script src="pwa/pwa-camaras.js"></script></body></html>

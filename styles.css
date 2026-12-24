@@ -22,3 +22,10 @@ dialog{max-height:92vh;overflow:auto}dialog h2{font-size:.95rem;margin:18px 0 2p
 .tr{display:grid;grid-template-columns:1fr 110px 18px;gap:8px;align-items:center;margin-top:6px;font-size:.8rem}.tr input{padding:0}
 pre.out{white-space:pre-wrap;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px;font-size:.75rem;max-height:220px;overflow:auto}
 .go{display:block;width:100%;margin:8px 0;text-align:left;color:var(--pur)}.c.hl{border-color:var(--pur);box-shadow:0 0 0 2px var(--pur)}
+header{justify-content:flex-start}header h1{flex:1}
+#menu{position:fixed;top:0;bottom:0;left:0;z-index:30;width:min(290px,85vw);overflow-y:auto;display:flex;flex-direction:column;gap:10px;padding:calc(16px + env(safe-area-inset-top,0px)) 16px 16px;background:var(--card);border-right:1px solid var(--line);transform:translateX(-100%);visibility:hidden;transition:.2s}
+body.menu #menu{transform:none;visibility:visible}
+#velo{position:fixed;inset:0;z-index:20;background:#000a;display:none}body.menu #velo{display:block}
+#menu h2{font-size:.75rem;text-transform:uppercase;color:var(--mut);margin:8px 0 0}
+#menu #who{margin:0;word-break:break-all}#menu a{color:var(--pur)}#menu button{width:100%}
+#sync,#sync-top{font-size:.8rem;color:var(--mut)}#sync.bien,#sync-top.bien{color:#7ee2a8}#sync.mal,#sync-top.mal{color:#ff8fa3}
