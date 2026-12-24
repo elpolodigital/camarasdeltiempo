@@ -39,7 +39,7 @@ function render() {
     const vacias = q || st ? [] : sc.base.filter(n => !todas.some(r => r.nombre === n)).map(nombre => ({ nombre }));
     const orden = r => { const i = sc.base.indexOf(r.nombre); return i < 0 ? sc.base.length : i; };
     return ui.drawGrid([...rows, ...vacias].sort((a, b) => orden(a) - orden(b)), r => r.id
-      ? ui.viewCard(sc.cols.filter(k => k !== "id" && r[k]).map(k => ui.h("div", { className: "f" }, ui.h("b", {}, k.replaceAll("_", " ")), r[k])), () => edit(r))
+      ? ui.viewCard(r.id, sc.cols.filter(k => k !== "id" && r[k]).map(k => ui.h("div", { className: "f" }, ui.h("b", {}, k.replaceAll("_", " ")), r[k])), () => edit(r))
       : edit(null, r));
   }
   ui.drawList(rows, sc, !!getToken(), edit, tab === "Personajes" ? historiasDe : null, verHistoria);

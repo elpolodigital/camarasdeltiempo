@@ -52,3 +52,18 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;background:rgba(13,11,2
 .TERMINADO{color:#7ee2a8}
 
 .bar[hidden]{display:none}
+
+/* Colores personalizables (ver tema.js) */
+button,select{background:var(--btn);color:var(--btn-tx)}
+input,textarea{background:transparent}
+button.p,nav button.on{background:var(--act);color:var(--act-tx)}
+.cal-mes button{background:var(--dia);color:var(--dia-tx)}.cal-mes .principal{color:var(--dia-tx);border:3px solid var(--amb)}
+.cal-mes .sel{background:var(--act);color:var(--act-tx)}
+body{background:var(--bg)}body::after{background:var(--bg);opacity:.55}
+header,nav,.bar{background:transparent}header,.msg,.cal-top,.cal>h3{color:var(--bg-tx)}h1 small{color:inherit}
+.c,dialog,#menu,.grid6 button{background:var(--card);color:var(--card-tx)}
+.f b,dialog label,.grid6 span,#menu h2,#menu #who,#menu #sync{color:inherit;opacity:.75}
+dialog h2,.go,#menu a{color:inherit}.tag{background:#17142b}
+input[type=color]{width:48px!important;height:34px;padding:2px;flex:none}
+.paleta{display:flex;flex-direction:column;gap:8px}.paleta label{display:flex;justify-content:space-between;align-items:center;margin:0}
+.tuerca{float:right;text-align:right;margin-left:8px}.panel:not([hidden]){display:flex;gap:8px;align-items:center;margin:8px 0}

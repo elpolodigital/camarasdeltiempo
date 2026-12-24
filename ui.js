@@ -1,5 +1,6 @@
 // Solo dibuja. No sabe de red ni de sesión: recibe datos y callbacks.
 import { IMG_DIR, TRAITS } from "./config.js";
+import { pintar, tuerca } from "./tema.js";
 const $ = s => document.querySelector(s);
 export const h = (t, a = {}, ...k) => { const e = document.createElement(t); Object.assign(e, a); e.append(...k); return e; };
 export const msg = t => $("#list").replaceChildren(h("p", { className: "msg" }, t));
@@ -25,18 +26,19 @@ export function drawList(rows, sc, canEdit, onEdit, links, onLink) {
       ...sc.cols.filter(k => ![ "id", sc.title, sc.st, sc.image, links && "historia_id" ].includes(k) && r[k])
         .map(k => h("div", { className: "f" }, h("b", {}, k), k === sc.traits ? rasgosTexto(r[k]) : r[k])) ];
     el.append(...contenido());
+    pintar(el, r.id);
     // La tarjeta es solo la miniatura: al tocarla se abre completa (las notas abren su editor, que trae el texto entero).
     const abrir = () => sc.privado && canEdit ? onEdit(r)
-      : openView(contenido(), links ? links(r) : [], onLink, canEdit && (() => onEdit(r)));
+      : openView(r.id, contenido(), links ? links(r) : [], onLink, canEdit && (() => onEdit(r)));
     el.tabIndex = 0;
     el.onclick = e => { if (!e.target.closest("a")) abrir(); };
     el.onkeydown = e => { if (e.key === "Enter") abrir(); };
     return el;
   }));
 }
-function openView(partes, enlaces, onLink, onEdit) {
+function openView(id, partes, enlaces, onLink, onEdit) {
   const f = $("#frm"); f.oninput = null;
-  f.replaceChildren(...partes,
+  f.replaceChildren(tuerca($("#dlg"), id), ...partes,
     ...enlaces.map(x => h("button", { type: "button", className: "go", onclick: () => { closeForm(); onLink(x); } }, "Ver historia: " + x.titulo)),
     h("div", { className: "row" }, onEdit ? h("button", { type: "button", className: "p", onclick: () => { closeForm(); onEdit(); } }, "Editar") : "",
       h("button", { value: "x" }, "Cerrar")));
@@ -44,7 +46,7 @@ function openView(partes, enlaces, onLink, onEdit) {
 }
 const rasgosTexto = v => String(v || "").split(",").map((n, i) => (TRAITS[i] || "").split(" ")[0] + " " + n).join(" · ");
 export function openForm(sc, row, options, onSave, onDelete, extra) {
-  const f = $("#frm"); f.replaceChildren();
+  const f = $("#frm"); f.replaceChildren(tuerca($("#dlg"), row.id));
   (sc.formCols || sc.cols).filter(k => k !== "id").forEach(k => {
     if (k === sc.traits) {
       const hid = h("input", { type: "hidden", name: k, value: row[k] || "3,3,3,3,3,3" });
@@ -81,7 +83,8 @@ export const setUser = u => { $("#login").textContent = u ? "Salir" : "Entrar (e
 // Botones por profesión o servicio, 6 por fila.
 export function drawGrid(items, onPick) {
   $("#list").replaceChildren(h("div", { className: "grid6" }, ...items.map(x =>
-    h("button", { type: "button", className: x.id ? "" : "vacio", onclick: () => onPick(x) },
+    h("button", { type: "button", className: x.id ? "" : "vacio", id: "r-" + (x.id || x.nombre), onclick: () => onPick(x) },
       h("strong", {}, x.nombre || "(sin nombre)"), h("span", {}, x.id ? x.estado || "" : "Sin llenar")))));
+  items.forEach(x => x.id && pintar(document.getElementById("r-" + x.id), x.id));
 }
-export function viewCard(partes, onEdit) { openView(partes, [], null, onEdit); }
+export function viewCard(id, partes, onEdit) { openView(id, partes, [], null, onEdit); }
