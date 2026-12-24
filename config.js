@@ -23,7 +23,11 @@ export const SCHEMA = {
   // Privada: no viene en la lectura pública. El texto vive en Drive (ver apps-script/Notas.gs).
   Notas:      { cols: ["id","titulo","fecha","tipo","ref","resumen"], formCols: ["titulo","tipo","ref","texto"], title: "titulo", long: ["texto"], tall: ["texto"],
                 st: "tipo", estados: ["nota","idea","reaccion"], privado: true, refs: { ref: [["Historias","titulo"],["Personajes","nombre"]] } },
-  Cronologia: { cols: ["id","fecha","evento","notas"], title: "evento", long: ["notas"] },
+  Cronologia: { cols: ["id","fecha","evento","notas","tipo"], title: "evento", long: ["evento","notas"], selects: { tipo: ["Principal","Secundario"] } },
+  Episodios:  { cols: ["id","numero","titulo","resumen","estado"], title: "titulo", long: ["resumen"], st: "estado", estados: ["PENDIENTE","BORRADOR","TERMINADO"] },
+  Estadisticas: { label: "Estadísticas de personajes", cols: ["id","nombre","primeros_momentos","dias_despues","mas_adelante","por_lugar","choca_con","estado"],
+                title: "nombre", long: ["primeros_momentos","dias_despues","mas_adelante","por_lugar","choca_con"], st: "estado", estados: LORE,
+                base: ["Hospitales","Escuelas","Bomberos","Gobierno"] },
   Pendientes: { cols: ["id","tema","detalle","resuelto"], title: "tema", long: ["detalle"] }
 };
 

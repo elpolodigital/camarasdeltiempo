@@ -39,3 +39,14 @@ body{min-height:100vh}
 body::before{content:"";position:fixed;inset:-20px;z-index:-1;background:url("imagenes/fondo-camaras.webp") center/cover no-repeat;filter:blur(5px)}
 body::after{content:"";position:fixed;inset:0;z-index:-1;background:rgba(13,11,26,.55)}
 .c{background:rgba(23,20,43,.9)}header,nav,.bar{background:rgba(13,11,26,.6)}.msg{color:var(--tx)}
+
+/* Estadísticas de personajes y calendario */
+.grid6,.cal{grid-column:1/-1}.grid6{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px}
+.grid6 button{aspect-ratio:1;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:6px;background:var(--card);overflow-wrap:anywhere;padding:6px}
+.grid6 span{font-size:.7rem;color:var(--mut)}.grid6 .vacio{border-style:dashed}
+@media(max-width:700px){.grid6{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.cal{width:100%;max-width:760px;margin:0 auto}.cal-top{display:flex;justify-content:space-between;align-items:center}
+.cal-mes{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;text-align:center}
+.cal-mes button{min-height:54px;padding:4px}.cal-mes small{display:block;min-height:1.2em;font-size:.65rem}
+.cal-mes .principal{color:var(--amb);border-color:var(--amb)}.cal-mes .sel{background:var(--pur);color:#120d2a}
+.TERMINADO{color:#7ee2a8}

@@ -4,8 +4,8 @@ const $ = s => document.querySelector(s);
 export const h = (t, a = {}, ...k) => { const e = document.createElement(t); Object.assign(e, a); e.append(...k); return e; };
 export const msg = t => $("#list").replaceChildren(h("p", { className: "msg" }, t));
 
-export function drawTabs(names, tab, onPick) {
-  $("#tabs").replaceChildren(...names.map(n => h("button", { className: n === tab ? "on" : "", onclick: () => onPick(n) }, n)));
+export function drawTabs(names, tab, onPick, labels = {}) {
+  $("#tabs").replaceChildren(...names.map(n => h("button", { className: n === tab ? "on" : "", onclick: () => onPick(n) }, labels[n] || n)));
 }
 export function drawFilter(estados) {
   const s = $("#st"); s.hidden = !estados;
@@ -77,3 +77,11 @@ export function focusCard(id) {
 }
 export const closeForm = () => $("#dlg").close();
 export const setUser = u => { $("#login").textContent = u ? "Salir" : "Entrar (editor)"; $("#who").textContent = u ? u.email : ""; };
+
+// Botones por profesión o servicio, 6 por fila.
+export function drawGrid(items, onPick) {
+  $("#list").replaceChildren(h("div", { className: "grid6" }, ...items.map(x =>
+    h("button", { type: "button", className: x.id ? "" : "vacio", onclick: () => onPick(x) },
+      h("strong", {}, x.nombre || "(sin nombre)"), h("span", {}, x.id ? x.estado || "" : "Sin llenar")))));
+}
+export function viewCard(partes, onEdit) { openView(partes, [], null, onEdit); }

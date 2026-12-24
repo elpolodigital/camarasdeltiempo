@@ -8,7 +8,7 @@
 //     Firebase guarda la sesión por su cuenta (IndexedDB), este archivo no la ve.
 //  4. «Primero red, luego copia»: el editor siempre recibe el código más nuevo; la copia solo se usa sin internet o si la red tarda más de 3 s.
 // CUÁNDO SUBIR VERSION: solo si agregas o quitas archivos de la lista de abajo (los que ya están se actualizan solos con la red).
-const VERSION = 3;
+const VERSION = 4;
 const CACHE = "camaras-del-tiempo-v" + VERSION;
 const ESPERA_RED = 3000;
 
@@ -24,6 +24,7 @@ const ARCHIVOS = [
   "api.js",
   "ui.js",
   "prompt.js",
+  "calendario.js",
   "pwa/pwa-camaras.js",
   "pwa/manifest-camaras.webmanifest",
   "imagenes/icono-180-camaras.png",

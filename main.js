@@ -4,8 +4,9 @@ import * as api from "./api.js";
 import { watchAuth, toggleLogin, getToken, getEmail } from "./auth.js";
 import { promptTools } from "./prompt.js";
 import * as ui from "./ui.js";
+import { drawCalendar } from "./calendario.js";
 const $ = s => document.querySelector(s);
-let data = {}, tab = "Lore";
+let data = {}, tab = "Lore", calendario = false;
 
 let cargando = false, fallo = "";
 async function load() {
@@ -17,7 +18,9 @@ async function load() {
 }
 function render() {
   const sc = SCHEMA[tab], q = $("#q").value.toLowerCase(), st = $("#st").value;
-  ui.drawTabs(Object.keys(SCHEMA), tab, n => { tab = n; ui.drawFilter(SCHEMA[n].estados); render(); });
+  ui.drawTabs(Object.keys(SCHEMA), tab, n => { tab = n; calendario = false; ui.drawFilter(SCHEMA[n].estados); render(); },
+    Object.fromEntries(Object.entries(SCHEMA).map(([k, v]) => [k, v.label])));
+  $(".bar").hidden = calendario;
   $("#add").hidden = !getToken();
   if (!getToken()) return ui.msg("Entra como editor para ver el contenido.");
   if (fallo || cargando) return ui.msg(fallo || "Cargando…");
@@ -29,7 +32,16 @@ function render() {
       return;
     }
   }
+  if (calendario) return drawCalendar(data.Cronologia || [], edit);
   const rows = (data[tab] || []).filter(r => (!q || JSON.stringify(r).toLowerCase().includes(q)) && (!st || r[sc.st] === st));
+  if (sc.base) {
+    const todas = data[tab] || [];
+    const vacias = q || st ? [] : sc.base.filter(n => !todas.some(r => r.nombre === n)).map(nombre => ({ nombre }));
+    const orden = r => { const i = sc.base.indexOf(r.nombre); return i < 0 ? sc.base.length : i; };
+    return ui.drawGrid([...rows, ...vacias].sort((a, b) => orden(a) - orden(b)), r => r.id
+      ? ui.viewCard(sc.cols.filter(k => k !== "id" && r[k]).map(k => ui.h("div", { className: "f" }, ui.h("b", {}, k.replaceAll("_", " ")), r[k])), () => edit(r))
+      : edit(null, r));
+  }
   ui.drawList(rows, sc, !!getToken(), edit, tab === "Personajes" ? historiasDe : null, verHistoria);
 }
 // La historia asignada al personaje, más las que lo nombran en su campo "personaje".
@@ -40,14 +52,14 @@ function historiasDe(p) {
 function verHistoria(x) {
   tab = "Historias"; $("#q").value = ""; ui.drawFilter(SCHEMA[tab].estados); render(); ui.focusCard(x.id);
 }
-async function edit(row) {
+async function edit(row, inicial) {
   const sc = SCHEMA[tab], options = {};
   for (const [k, pairs] of Object.entries(sc.refs || {}))
     options[k] = [...new Set(pairs.flatMap(([t, f]) => (data[t] || []).map(r => r[f]).filter(Boolean)))];
   if (sc.privado && row) {
     try { row = Object.assign({}, row, await api.leerNota(getToken(), row.id)); } catch (e) { return alert("No se pudo abrir: " + e.message); }
   }
-  const nuevo = row || { id: Date.now().toString(36), tipo: "nota" };
+  const nuevo = row || { id: Date.now().toString(36), tipo: "nota", ...inicial };
   const extra = tab === "Personajes" ? (f, values) => promptTools(f, values, async n => {
     await api.guardarNota(getToken(), { id: Date.now().toString(36), tipo: "reaccion", ...n }); delete data.Notas; }) : null;
   const clave = "camaras-borrador:" + getEmail() + ":" + tab + ":" + (row ? row.id : "nuevo");
@@ -78,6 +90,7 @@ async function save(action, row, clave) {
 }
 $("#q").oninput = $("#st").onchange = render;
 $("#add").onclick = () => edit();
+$("#btn-cal").onclick = () => { tab = "Cronologia"; calendario = true; ui.drawFilter(); render(); };
 $("#login").onclick = async () => {
   try { await toggleLogin(); } catch (e) { alert("No se pudo iniciar sesión: " + (e.code || e.message)); }
 };
