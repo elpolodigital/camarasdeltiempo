@@ -29,3 +29,8 @@ body.menu #menu{transform:none;visibility:visible}
 #menu h2{font-size:.75rem;text-transform:uppercase;color:var(--mut);margin:8px 0 0}
 #menu #who{margin:0;word-break:break-all}#menu a{color:var(--pur)}#menu button{width:100%}
 #sync,#sync-top{font-size:.8rem;color:var(--mut)}#sync.bien,#sync-top.bien{color:#7ee2a8}#sync.mal,#sync-top.mal{color:#ff8fa3}
+/* Tarjetas en miniatura: alto igual al ancho */
+.c{aspect-ratio:1;overflow:hidden;position:relative;cursor:pointer;min-width:0}.c:hover,.c:focus-visible{border-color:var(--pur)}
+.c::after{content:"";position:absolute;left:0;right:0;bottom:0;height:56px;background:linear-gradient(transparent,var(--card));pointer-events:none}
+.c .img{aspect-ratio:auto;height:60%}
+dialog h3{margin:0 0 8px}

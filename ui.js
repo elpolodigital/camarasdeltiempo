@@ -21,13 +21,26 @@ export function drawList(rows, sc, canEdit, onEdit, links, onLink) {
         onerror: e => { e.target.replaceWith(h("div", { className: "img msg" }, "No se encontró " + src)); } })));
     }
     if (sc.st && r[sc.st]) el.append(h("span", { className: "tag " + r[sc.st] }, r[sc.st]));
-    el.append(h("h3", {}, r[sc.title] || "(sin título)"));
-    sc.cols.filter(k => ![ "id", sc.title, sc.st, sc.image, links && "historia_id" ].includes(k) && r[k])
-      .forEach(k => el.append(h("div", { className: "f" }, h("b", {}, k), k === sc.traits ? rasgosTexto(r[k]) : r[k])));
-    (links ? links(r) : []).forEach(x => el.append(h("button", { className: "go", onclick: () => onLink(x) }, "Ver historia: " + x.titulo)));
-    if (canEdit) el.append(h("button", { onclick: () => onEdit(r) }, "Editar"));
+    const contenido = () => [ h("h3", {}, r[sc.title] || "(sin título)"),
+      ...sc.cols.filter(k => ![ "id", sc.title, sc.st, sc.image, links && "historia_id" ].includes(k) && r[k])
+        .map(k => h("div", { className: "f" }, h("b", {}, k), k === sc.traits ? rasgosTexto(r[k]) : r[k])) ];
+    el.append(...contenido());
+    // La tarjeta es solo la miniatura: al tocarla se abre completa (las notas abren su editor, que trae el texto entero).
+    const abrir = () => sc.privado && canEdit ? onEdit(r)
+      : openView(contenido(), links ? links(r) : [], onLink, canEdit && (() => onEdit(r)));
+    el.tabIndex = 0;
+    el.onclick = e => { if (!e.target.closest("a")) abrir(); };
+    el.onkeydown = e => { if (e.key === "Enter") abrir(); };
     return el;
   }));
+}
+function openView(partes, enlaces, onLink, onEdit) {
+  const f = $("#frm"); f.oninput = null;
+  f.replaceChildren(...partes,
+    ...enlaces.map(x => h("button", { type: "button", className: "go", onclick: () => { closeForm(); onLink(x); } }, "Ver historia: " + x.titulo)),
+    h("div", { className: "row" }, onEdit ? h("button", { type: "button", className: "p", onclick: () => { closeForm(); onEdit(); } }, "Editar") : "",
+      h("button", { value: "x" }, "Cerrar")));
+  $("#dlg").showModal(); $("#dlg").scrollTop = 0;
 }
 const rasgosTexto = v => String(v || "").split(",").map((n, i) => (TRAITS[i] || "").split(" ")[0] + " " + n).join(" · ");
 export function openForm(sc, row, options, onSave, onDelete, extra) {
@@ -60,7 +73,7 @@ export function openForm(sc, row, options, onSave, onDelete, extra) {
 export function focusCard(id) {
   const el = document.getElementById("r-" + id);
   if (!el) return;
-  el.classList.add("hl"); el.scrollIntoView({ behavior: "smooth", block: "center" });
+  el.classList.add("hl"); el.scrollIntoView({ block: "center" }); el.click();
 }
 export const closeForm = () => $("#dlg").close();
 export const setUser = u => { $("#login").textContent = u ? "Salir" : "Entrar (editor)"; $("#who").textContent = u ? u.email : ""; };
